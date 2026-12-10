@@ -3,543 +3,342 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Arcade Universe</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D Math Hunter</title>
 <style>
-* { box-sizing:border-box; }
-body {
-  margin:0;
-  background:#090d1c;
-  color:white;
-  font-family:Arial,sans-serif;
-  text-align:center;
-}
-header {
-  padding:22px 10px;
-  background:linear-gradient(120deg,#171b46,#54228a);
-}
-h1 { margin:5px; color:#a5b4fc; }
-p { color:#cbd5e1; }
-.container { max-width:1000px; margin:auto; padding:18px; }
-.games {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-  gap:15px;
-}
-.game {
-  background:#171d35;
-  padding:22px 12px;
-  border:1px solid #343d65;
-  border-radius:15px;
-  cursor:pointer;
-  transition:.2s;
-}
-.game:hover { transform:translateY(-5px); border-color:#a78bfa; }
-.game .emoji { font-size:45px; }
-button,select {
-  padding:12px 18px;
-  margin:5px;
-  border:0;
-  border-radius:9px;
-  background:#7655e9;
-  color:white;
-  font-weight:bold;
-  cursor:pointer;
-}
-button:hover { background:#987cff; }
-#gameArea { display:none; }
-canvas {
-  display:block;
-  width:100%;
-  max-width:900px;
-  height:auto;
-  margin:15px auto;
-  background:#080c19;
-  border:2px solid #5554a0;
-  border-radius:12px;
-  touch-action:none;
-}
-#score { color:#4ade80; font-size:20px; }
-.controls button { min-width:65px; }
-footer { padding:25px; color:#64748b; }
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#17271c;font-family:Arial}
+canvas{display:block}
+#hud{position:fixed;top:12px;left:12px;z-index:3;
+background:#10251ddd;color:white;padding:12px;border-radius:12px;line-height:1.8}
+#help{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);
+background:#10251ddd;color:white;padding:10px;border-radius:9px;
+z-index:3;text-align:center;width:max-content;max-width:95%}
+#crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+color:white;font-size:28px;pointer-events:none;z-index:2}
+#start,#math{position:fixed;inset:0;z-index:5;display:flex;
+align-items:center;justify-content:center;background:#07130dee;
+padding:15px;color:white;text-align:center}
+.panel{background:#25452f;padding:25px;border-radius:16px;
+border:2px solid #a2c779;width:min(420px,100%)}
+h1,h2{color:#d5f5a2}
+button{border:0;border-radius:8px;background:#b5dc83;
+padding:12px 18px;margin:7px;font-size:16px;font-weight:bold;cursor:pointer}
+input{width:100%;padding:13px;font-size:20px;text-align:center;border-radius:8px;border:0}
+#question{font-size:25px;margin:22px 0}
+#message{min-height:30px;color:#ffe58a}
+#mobile{display:none;position:fixed;bottom:65px;right:12px;z-index:4;
+grid-template-columns:repeat(3,48px);gap:5px}
+#mobile button{margin:0;padding:12px 3px}
+@media(pointer:coarse){#mobile{display:grid}}
 </style>
 </head>
-
 <body>
 
-<header>
-<h1>🎮 ARCADE UNIVERSE</h1>
-<p>Choose your game. Challenge yourself. Have fun!</p>
-</header>
-
-<div class="container">
-
-<section id="menu">
-<h2>SELECT YOUR GAME</h2>
-
-<div class="games">
-  <div class="game" onclick="startGame('snake')">
-    <div class="emoji">🐍</div>
-    <h3>Snake</h3>
-    <p>2D · 1 Player</p>
-  </div>
-
-  <div class="game" onclick="startGame('pong')">
-    <div class="emoji">🏓</div>
-    <h3>Pong Battle</h3>
-    <p>2D · 2 Players</p>
-  </div>
-
-  <div class="game" onclick="startGame('runner')">
-    <div class="emoji">🏎️</div>
-    <h3>Neon Runner</h3>
-    <p>3D-style · 1 Player</p>
-  </div>
-
-  <div class="game" onclick="startGame('platform')">
-    <div class="emoji">🦸</div>
-    <h3>Jump Quest</h3>
-    <p>2D · 1 Player</p>
-  </div>
-</div>
-</section>
-
-<section id="gameArea">
-<h2 id="gameTitle">Game</h2>
-<div id="score">Score: 0</div>
-
-<canvas id="canvas" width="900" height="500"></canvas>
-
-<div class="controls">
-  <button onclick="move('left')">⬅️</button>
-  <button onclick="move('up')">⬆️</button>
-  <button onclick="move('down')">⬇️</button>
-  <button onclick="move('right')">➡️</button>
+<div id="start">
+ <div class="panel">
+  <h1>🌲 MATH HUNTER</h1>
+  <h3>3D WILDERNESS ADVENTURE</h3>
+  <p>Explore the forest and photograph wildlife!</p>
+  <p>Solve 7th-grade math questions to earn camera shots.</p>
+  <button onclick="startGame()">START GAME</button>
+ </div>
 </div>
 
-<p id="instructions"></p>
-
-<button onclick="restart()">🔄 Restart</button>
-<button onclick="backToMenu()">🏠 Main Menu</button>
-</section>
-
+<div id="hud">
+ <b>🌲 MATH HUNTER</b><br>
+ ⭐ Score: <span id="score">0</span><br>
+ 📸 Camera shots: <span id="ammo">0</span><br>
+ 🦌 Photos: <span id="found">0</span>/8<br>
+ <button onclick="showMath()">SOLVE MATH +3</button>
 </div>
 
-<footer>ARCADE UNIVERSE · Made with HTML, CSS & JavaScript</footer>
+<div id="crosshair">+</div>
+<div id="help">WASD: Move | Click GAME to capture mouse | Move mouse: Look | Left click: Photo | ESC: Release mouse</div>
 
+<div id="mobile">
+ <button onclick="move('KeyW')">▲</button>
+ <button onclick="move('KeyW')">↑</button>
+ <button onclick="move('KeyW')">▲</button>
+ <button onclick="move('KeyA')">◀</button>
+ <button onclick="move('KeyS')">▼</button>
+ <button onclick="move('KeyD')">▶</button>
+ <button onclick="takePhoto()">📸 PHOTO</button>
+</div>
+
+<div id="math" style="display:none">
+ <div class="panel">
+  <h2>🧠 MATH CHALLENGE</h2>
+  <p>Combine like terms to earn 3 camera shots!</p>
+  <div id="question"></div>
+  <input id="answer" placeholder="Example: 7x + 5">
+  <button onclick="checkAnswer()">SUBMIT ANSWER</button>
+  <div id="message"></div>
+  <button onclick="closeMath()">RETURN TO FOREST</button>
+ </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d");
+let scene,camera,renderer;
+let animals=[],keys={};
+let score=0,ammo=0,found=0;
+let yaw=0,pitch=0,started=false,question;
+let mathOpen=false,isLooking=false;
 
-let game = "";
-let score = 0;
-let running = false;
-let over = false;
-let timer = null;
-let animation = null;
-
-const keys = {};
-const W = canvas.width;
-const H = canvas.height;
-
-let snake, food, direction, nextDirection;
-let ball, paddle1, paddle2;
-let player, obstacles, speed, lane;
-let platforms, playerY, velocityY, jumping;
-let lastTime = 0;
-
-function startGame(name) {
-  game = name;
-  document.getElementById("menu").style.display = "none";
-  document.getElementById("gameArea").style.display = "block";
-
-  const titles = {
-    snake:"🐍 Snake",
-    pong:"🏓 Pong Battle",
-    runner:"🏎️ Neon Runner",
-    platform:"🦸 Jump Quest"
-  };
-
-  const instructions = {
-    snake:"Use arrow keys or buttons to eat food.",
-    pong:"Player 1: W/S. Player 2: Arrow Up/Down.",
-    runner:"Use left and right arrows to dodge obstacles.",
-    platform:"Use left/right arrows and space to jump."
-  };
-
-  document.getElementById("gameTitle").textContent = titles[name];
-  document.getElementById("instructions").textContent = instructions[name];
-  restart();
+function startGame(){
+ if(!window.THREE){alert("3D engine failed to load. Check internet.");return}
+ document.getElementById("start").style.display="none";
+ if(!scene)init();
+ started=true;
+ showMath();
 }
 
-function stop() {
-  running = false;
-  clearInterval(timer);
-  cancelAnimationFrame(animation);
+function init(){
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x91b7c5);
+ scene.fog=new THREE.Fog(0x91b7c5,25,100);
+
+ camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,300);
+ camera.position.set(0,2,8);
+
+ renderer=new THREE.WebGLRenderer({antialias:true});
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.shadowMap.enabled=true;
+ document.body.appendChild(renderer.domElement);
+
+ scene.add(new THREE.HemisphereLight(0xd8ecff,0x34452b,2));
+
+ const sun=new THREE.DirectionalLight(0xffe7bd,2);
+ sun.position.set(-20,40,15);
+ sun.castShadow=true;
+ scene.add(sun);
+
+ const ground=new THREE.Mesh(
+  new THREE.PlaneGeometry(220,220),
+  new THREE.MeshStandardMaterial({color:0x385b35})
+ );
+ ground.rotation.x=-Math.PI/2;
+ ground.receiveShadow=true;
+ scene.add(ground);
+
+ const bark=new THREE.MeshStandardMaterial({color:0x59402b});
+ const foliage=[
+  new THREE.MeshStandardMaterial({color:0x244a2b}),
+  new THREE.MeshStandardMaterial({color:0x315c30}),
+  new THREE.MeshStandardMaterial({color:0x416b37})
+ ];
+
+ for(let i=0;i<170;i++){
+  let x=(Math.random()-.5)*95,z=-Math.random()*110+15;
+  if(Math.abs(x)<5&&z>-20)continue;
+  let height=5+Math.random()*4;
+  let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,height*.45,8),bark);
+  trunk.position.set(x,height*.22,z);
+  scene.add(trunk);
+  for(let j=0;j<3;j++){
+   let leaves=new THREE.Mesh(new THREE.ConeGeometry(2.3-j*.3,3.5,8),foliage[Math.floor(Math.random()*3)]);
+   leaves.position.set(x,height*.35+j*1.6,z);
+   scene.add(leaves);
+  }
+ }
+
+ let rockMat=new THREE.MeshStandardMaterial({color:0x77796d});
+ for(let i=0;i<45;i++){
+  let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.5+Math.random(),1),rockMat);
+  rock.position.set((Math.random()-.5)*65,.3,-Math.random()*100);
+  scene.add(rock);
+ }
+
+ const species=[
+  ["Deer",0x986b43],["Fox",0xb95c29],
+  ["Rabbit",0xc6bca4],["Deer",0x79563b],
+  ["Fox",0xb95c29],["Rabbit",0xc6bca4],
+  ["Deer",0x986b43],["Fox",0xb95c29]
+ ];
+
+ species.forEach((s,i)=>{
+  const animal=new THREE.Group();
+  const mat=new THREE.MeshStandardMaterial({color:s[1]});
+
+  const body=new THREE.Mesh(new THREE.SphereGeometry(.65,16,12),mat);
+  body.scale.set(1.35,.8,.8);
+  body.position.y=.95;
+  animal.add(body);
+
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.35,16,12),mat);
+  head.position.set(0,1.55,.7);
+  animal.add(head);
+
+  const nose=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),
+   new THREE.MeshStandardMaterial({color:0x211a16}));
+  nose.position.set(0,1.48,1.02);
+  animal.add(nose);
+
+  for(let j=-1;j<=1;j+=2){
+   let leg=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.7,8),mat);
+   leg.position.set(j*.35,.42,.25);
+   animal.add(leg);
+  }
+
+  if(s[0]==="Deer"){
+   for(let j=-1;j<=1;j+=2){
+    let antler=new THREE.Mesh(new THREE.CylinderGeometry(.035,.07,.65,6),
+     new THREE.MeshStandardMaterial({color:0xd5bd8b}));
+    antler.position.set(j*.22,2,.65);
+    animal.add(antler);
+   }
+  }
+
+  animal.position.set((Math.random()-.5)*35,0,-12-i*10);
+  animal.userData.phase=Math.random()*6;
+  animal.userData.home=animal.position.x;
+  animal.traverse(o=>{if(o.isMesh)o.castShadow=true});
+  scene.add(animal);
+  animals.push(animal);
+ });
+
+ // Mouse look: pointer lock only activates when the player clicks the scene.
+ renderer.domElement.addEventListener("click",()=>{
+  if(started&&!mathOpen&&!isLooking){
+   renderer.domElement.requestPointerLock();
+  }
+ });
+
+ document.addEventListener("pointerlockchange",()=>{
+  isLooking=document.pointerLockElement===renderer.domElement;
+ });
+
+ // Look around smoothly with the mouse.
+ document.addEventListener("mousemove",e=>{
+  if(!isLooking||mathOpen)return;
+  yaw-=e.movementX*.003;
+  pitch-=e.movementY*.003;
+  pitch=Math.max(-1.45,Math.min(1.45,pitch));
+ });
+
+ document.addEventListener("keydown",e=>{
+  keys[e.code]=true;
+ });
+ document.addEventListener("keyup",e=>{
+  keys[e.code]=false;
+ });
+
+ // Take photos only while mouse is captured.
+ document.addEventListener("mousedown",e=>{
+  if(e.button===0&&started&&!mathOpen&&isLooking)takePhoto();
+ });
+
+ animate();
 }
 
-function restart() {
-  stop();
-  score = 0;
-  over = false;
-  running = true;
-  updateScore();
-
-  if (game === "snake") {
-    snake = [{x:10,y:10},{x:9,y:10},{x:8,y:10}];
-    direction = {x:1,y:0};
-    nextDirection = {x:1,y:0};
-    newFood();
-    timer = setInterval(snakeTick,110);
-  }
-
-  if (game === "pong") {
-    ball = {x:450,y:250,vx:5,vy:3};
-    paddle1 = 210;
-    paddle2 = 210;
-    timer = setInterval(pongTick,20);
-  }
-
-  if (game === "runner") {
-    lane = 1;
-    obstacles = [];
-    speed = 6;
-    player = 250;
-    timer = setInterval(runnerTick,25);
-  }
-
-  if (game === "platform") {
-    player = {x:80,y:350,w:35,h:40};
-    playerY = 0;
-    velocityY = 0;
-    jumping = false;
-    platforms = [
-      {x:0,y:430,w:900},
-      {x:220,y:350,w:130},
-      {x:420,y:285,w:140},
-      {x:650,y:350,w:150}
-    ];
-    timer = setInterval(platformTick,25);
-  }
-
-  draw();
+function move(code){
+ keys[code]=true;
+ setTimeout(()=>keys[code]=false,180);
 }
 
-function updateScore() {
-  document.getElementById("score").textContent =
-    "Score: " + score;
+function showMath(){
+ if(!started)return;
+ mathOpen=true;
+ document.exitPointerLock?.();
+ document.getElementById("math").style.display="flex";
+ document.getElementById("message").textContent="";
+ document.getElementById("answer").value="";
+
+ const a=Math.floor(Math.random()*8)+2;
+ const b=Math.floor(Math.random()*8)+2;
+ const c=Math.floor(Math.random()*8)+2;
+ const d=Math.floor(Math.random()*8)+2;
+ const type=Math.floor(Math.random()*3);
+
+ if(type===0)question={text:`${a}x + ${b}x = ?`,answer:`${a+b}x`};
+ else if(type===1)question={text:`${a}y + ${b}y - ${c}y = ?`,answer:`${a+b-c}y`};
+ else question={text:`${a}x + ${b} + ${c}x + ${d} = ?`,answer:`${a+c}x + ${b+d}`};
+
+ document.getElementById("question").textContent=question.text;
 }
 
-function addScore(points=1) {
-  score += points;
-  updateScore();
+function normalize(s){return s.toLowerCase().replace(/\s/g,"").replace(/^\+/,"")}
+
+function checkAnswer(){
+ const answer=normalize(document.getElementById("answer").value);
+ if(answer===normalize(question.answer)){
+  ammo+=3;
+  updateHUD();
+  document.getElementById("message").textContent="Correct! You earned 3 camera shots!";
+  setTimeout(closeMath,1000);
+ }else{
+  document.getElementById("message").textContent="Try again! Combine x terms and numbers separately.";
+ }
 }
 
-function endGame(message="Game Over!") {
-  if (over) return;
-  over = true;
-  running = false;
-  clearInterval(timer);
-  ctx.fillStyle = "rgba(0,0,0,.75)";
-  ctx.fillRect(0,0,W,H);
-  ctx.fillStyle = "#fff";
-  ctx.textAlign = "center";
-  ctx.font = "bold 40px Arial";
-  ctx.fillText(message,W/2,H/2);
-  ctx.font = "22px Arial";
-  ctx.fillText("Final score: "+score,W/2,H/2+45);
-  ctx.textAlign = "left";
+function closeMath(){
+ mathOpen=false;
+ document.getElementById("math").style.display="none";
 }
 
-function newFood() {
-  food = {
-    x:Math.floor(Math.random()*29),
-    y:Math.floor(Math.random()*19)
-  };
+function takePhoto(){
+ if(mathOpen)return;
+ if(ammo<=0){showMath();return}
+ const ray=new THREE.Raycaster();
+ ray.setFromCamera(new THREE.Vector2(0,0),camera);
+ let meshes=[];
+ animals.forEach(a=>a.traverse(o=>{if(o.isMesh)meshes.push(o)}));
+ const hits=ray.intersectObjects(meshes);
+ ammo--;
+
+ if(hits.length){
+  let animal=hits[0].object;
+  while(animal.parent&&!animals.includes(animal))animal=animal.parent;
+  if(animals.includes(animal)){
+   scene.remove(animal);
+   animals.splice(animals.indexOf(animal),1);
+   found++;
+   score+=100;
+   if(found===8)setTimeout(()=>alert("🏆 FOREST MASTER! Score: "+score),100);
+  }
+ }
+ updateHUD();
 }
 
-function snakeTick() {
-  if (!running) return;
-  direction = nextDirection;
-  const head = {
-    x:snake[0].x+direction.x,
-    y:snake[0].y+direction.y
-  };
-
-  if (head.x<0 || head.x>=30 || head.y<0 || head.y>=20 ||
-      snake.some(s=>s.x===head.x && s.y===head.y)) {
-    endGame();
-    return;
-  }
-
-  snake.unshift(head);
-
-  if (head.x===food.x && head.y===food.y) {
-    addScore(10);
-    newFood();
-  } else {
-    snake.pop();
-  }
-  draw();
+function updateHUD(){
+ document.getElementById("score").textContent=score;
+ document.getElementById("ammo").textContent=ammo;
+ document.getElementById("found").textContent=found;
 }
 
-function pongTick() {
-  if (!running) return;
+function animate(){
+ requestAnimationFrame(animate);
+ if(!scene)return;
+ const speed=.13;
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
 
-  ball.x+=ball.vx;
-  ball.y+=ball.vy;
+ if(keys.KeyW)camera.position.addScaledVector(forward,speed);
+ if(keys.KeyS)camera.position.addScaledVector(forward,-speed);
+ if(keys.KeyA)camera.position.addScaledVector(right,-speed);
+ if(keys.KeyD)camera.position.addScaledVector(right,speed);
 
-  if(ball.y<10 || ball.y>490) ball.vy*=-1;
+ camera.position.x=Math.max(-48,Math.min(48,camera.position.x));
+ camera.position.z=Math.max(-108,Math.min(15,camera.position.z));
 
-  if(ball.x<45 && ball.y>paddle1 && ball.y<paddle1+100) {
-    ball.vx=Math.abs(ball.vx)*1.06;
-    addScore(1);
-  }
+ camera.rotation.order="YXZ";
+ camera.rotation.y=yaw;
+ camera.rotation.x=pitch;
 
-  if(ball.x>855 && ball.y>paddle2 && ball.y<paddle2+100) {
-    ball.vx=-Math.abs(ball.vx)*1.06;
-    addScore(1);
-  }
-
-  if(ball.x<0 || ball.x>900) {
-    endGame(ball.x<0?"Player 2 Wins!":"Player 1 Wins!");
-    return;
-  }
-
-  draw();
+ animals.forEach(a=>{
+  a.position.x=a.userData.home+Math.sin(Date.now()*.0006+a.userData.phase)*.6;
+ });
+ renderer.render(scene,camera);
 }
 
-function runnerTick() {
-  if (!running) return;
-
-  if(Math.random()<0.035) {
-    obstacles.push({
-      lane:Math.floor(Math.random()*3),
-      y:-50
-    });
-  }
-
-  obstacles.forEach(o=>o.y+=speed);
-  obstacles=obstacles.filter(o=>o.y<530);
-
-  for(const o of obstacles) {
-    if(o.lane===lane && o.y>385 && o.y<465) {
-      endGame("You crashed!");
-      return;
-    }
-  }
-
-  speed+=0.002;
-  addScore(1);
-  draw();
-}
-
-function platformTick() {
-  if(!running) return;
-
-  if(keys.ArrowLeft) player.x-=5;
-  if(keys.ArrowRight) player.x+=5;
-
-  player.x=Math.max(0,Math.min(865,player.x));
-
-  velocityY+=0.6;
-  player.y+=velocityY;
-  jumping=true;
-
-  for(const p of platforms) {
-    if(velocityY>=0 &&
-       player.x+player.w>p.x &&
-       player.x<p.x+p.w &&
-       player.y+player.h>=p.y &&
-       player.y+player.h-velocityY<=p.y) {
-      player.y=p.y-player.h;
-      velocityY=0;
-      jumping=false;
-    }
-  }
-
-  if(player.y>520) {
-    endGame();
-    return;
-  }
-
-  if(player.x>850) {
-    addScore(100);
-    player.x=20;
-    player.y=250;
-    platforms[1].y-=15;
-  }
-
-  draw();
-}
-
-function draw() {
-  ctx.clearRect(0,0,W,H);
-
-  if(game==="snake") drawSnake();
-  if(game==="pong") drawPong();
-  if(game==="runner") drawRunner();
-  if(game==="platform") drawPlatform();
-}
-
-function drawSnake() {
-  ctx.fillStyle="#101c2c";
-  ctx.fillRect(0,0,W,H);
-
-  ctx.fillStyle="#f43f5e";
-  ctx.fillRect(food.x*30,food.y*25,25,20);
-
-  snake.forEach((s,i)=>{
-    ctx.fillStyle=i===0?"#a3e635":"#22c55e";
-    ctx.fillRect(s.x*30,s.y*25,25,20);
-  });
-}
-
-function drawPong() {
-  ctx.fillStyle="#080c19";
-  ctx.fillRect(0,0,W,H);
-
-  ctx.setLineDash([12,12]);
-  ctx.strokeStyle="#64748b";
-  ctx.beginPath();
-  ctx.moveTo(450,0);
-  ctx.lineTo(450,500);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  ctx.fillStyle="#a78bfa";
-  ctx.fillRect(25,paddle1,18,100);
-  ctx.fillRect(857,paddle2,18,100);
-
-  ctx.fillStyle="#4ade80";
-  ctx.beginPath();
-  ctx.arc(ball.x,ball.y,13,0,Math.PI*2);
-  ctx.fill();
-}
-
-function drawRunner() {
-  ctx.fillStyle="#10152d";
-  ctx.fillRect(0,0,W,H);
-
-  // Perspective road
-  ctx.fillStyle="#24234a";
-  ctx.beginPath();
-  ctx.moveTo(360,40);
-  ctx.lineTo(540,40);
-  ctx.lineTo(850,500);
-  ctx.lineTo(50,500);
-  ctx.fill();
-
-  ctx.strokeStyle="#a78bfa";
-  ctx.lineWidth=4;
-
-  for(let x=0;x<2;x++) {
-    ctx.beginPath();
-    ctx.moveTo(420+x*60,40);
-    ctx.lineTo(300+x*300,500);
-    ctx.stroke();
-  }
-
-  obstacles.forEach(o=>{
-    let x=laneX(o.lane,o.y);
-    let size=15+o.y/15;
-    ctx.fillStyle="#fb7185";
-    ctx.fillRect(x-size/2,o.y,size,size);
-  });
-
-  let px=laneX(lane,450);
-  ctx.fillStyle="#4ade80";
-  ctx.fillRect(px-20,410,40,55);
-
-  ctx.fillStyle="white";
-  ctx.font="20px Arial";
-  ctx.fillText("DODGE THE BLOCKS!",20,35);
-}
-
-function laneX(l,y) {
-  const perspective=Math.max(0,Math.min(1,y/500));
-  return 450+(l-1)*perspective*300;
-}
-
-function drawPlatform() {
-  ctx.fillStyle="#121c38";
-  ctx.fillRect(0,0,W,H);
-
-  platforms.forEach(p=>{
-    ctx.fillStyle="#8b5cf6";
-    ctx.fillRect(p.x,p.y,p.w,18);
-  });
-
-  ctx.fillStyle="#facc15";
-  ctx.fillRect(player.x,player.y,player.w,player.h);
-
-  ctx.fillStyle="white";
-  ctx.font="18px Arial";
-  ctx.fillText("REACH THE RIGHT SIDE!",20,35);
-}
-
-function move(d) {
-  if(!running) return;
-
-  if(game==="snake") {
-    const dirs={
-      left:{x:-1,y:0},
-      right:{x:1,y:0},
-      up:{x:0,y:-1},
-      down:{x:0,y:1}
-    };
-    const n=dirs[d];
-    if(n && !(n.x===-direction.x && n.y===-direction.y))
-      nextDirection=n;
-  }
-
-  if(game==="runner") {
-    if(d==="left") lane=Math.max(0,lane-1);
-    if(d==="right") lane=Math.min(2,lane+1);
-  }
-
-  if(game==="platform" && d==="up" && !jumping) {
-    velocityY=-13;
-    jumping=true;
-  }
-}
-
-document.addEventListener("keydown",e=>{
-  keys[e.key]=true;
-
-  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))
-    e.preventDefault();
-
-  if(e.key==="ArrowLeft" || e.key==="a")
-    move("left");
-
-  if(e.key==="ArrowRight" || e.key==="d")
-    move("right");
-
-  if(e.key==="ArrowUp" || e.key==="w")
-    move("up");
-
-  if(e.key==="ArrowDown" || e.key==="s")
-    move("down");
-
-  if(game==="pong") {
-    if(e.key==="w") paddle1=Math.max(0,paddle1-20);
-    if(e.key==="s") paddle1=Math.min(400,paddle1+20);
-    if(e.key==="ArrowUp") paddle2=Math.max(0,paddle2-20);
-    if(e.key==="ArrowDown") paddle2=Math.min(400,paddle2+20);
-  }
+window.addEventListener("resize",()=>{
+ if(!camera||!renderer)return;
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
 });
-
-document.addEventListener("keyup",e=>keys[e.key]=false);
-
-function backToMenu() {
-  stop();
-  document.getElementById("gameArea").style.display="none";
-  document.getElementById("menu").style.display="block";
-}
-
-draw;
 </script>
 </body>
 </html>
